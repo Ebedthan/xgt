@@ -875,8 +875,7 @@ mod tests {
     }
 
     fn open_in_memory() -> rusqlite::Connection {
-        let conn = rusqlite::Connection::open_in_memory().unwrap();
-        conn
+        rusqlite::Connection::open_in_memory().unwrap()
     }
 
     #[test]

@@ -1633,7 +1633,7 @@ mod tests {
     #[test]
     fn test_deser_bool_from_null_is_false() {
         let w: BoolReqWrapper = serde_json::from_str(r#"{"v":null}"#).unwrap();
-        assert_eq!(w.v, false);
+        assert!(!w.v);
     }
 
     #[test]

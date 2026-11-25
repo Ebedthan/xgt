@@ -197,22 +197,23 @@ mod tests {
 
     #[test]
     fn test_ttl_constants_are_positive() {
-        assert!(TTL_DIFF > 0);
-        assert!(TTL_GENOME > 0);
-        assert!(TTL_HISTORY > 0);
-        assert!(TTL_TAXON > 0);
-        assert!(TTL_SEARCH > 0);
+        const {
+            assert!(TTL_DIFF > 0);
+            assert!(TTL_GENOME > 0);
+            assert!(TTL_HISTORY > 0);
+            assert!(TTL_TAXON > 0);
+            assert!(TTL_SEARCH > 0);
+        }
     }
 
     #[test]
     fn test_ttl_ordering() {
-        // diff results are immutable, longest TTL
-        assert!(TTL_DIFF <= TTL_HISTORY);
-        // history only grows, longer than card/search
-        assert!(TTL_HISTORY >= TTL_GENOME);
-        assert!(TTL_GENOME == TTL_TAXON);
-        // search results change most frequently, shortest TTL
-        assert!(TTL_TAXON >= TTL_SEARCH);
+        const {
+            assert!(TTL_DIFF <= TTL_HISTORY);
+            assert!(TTL_HISTORY >= TTL_GENOME);
+            assert!(TTL_GENOME == TTL_TAXON);
+            assert!(TTL_TAXON >= TTL_SEARCH);
+        }
     }
 
     // Cache::key

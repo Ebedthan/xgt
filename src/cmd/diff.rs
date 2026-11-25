@@ -779,7 +779,7 @@ mod tests {
     #[test]
     fn test_resolve_latest_release_three_releases_picks_first() {
         // Reproduce the full resolve_latest_release logic with three entries
-        let history = vec![
+        let history = [
             full_entry(
                 "R226",
                 "d__Bacteria",
@@ -1114,6 +1114,7 @@ mod tests {
     }
 
     /// Build a ReleaseEntry with all seven taxonomy fields set.
+    #[allow(clippy::too_many_arguments)]
     fn full_entry(
         release: &str,
         d: &str,
@@ -1517,7 +1518,7 @@ mod tests {
     #[test]
     fn test_resolve_latest_release_entry_with_none_release_field() {
         // An entry whose release field is None should not be returned
-        let history = vec![
+        let history = [
             ReleaseEntry {
                 release: None,
                 d: None,
@@ -1687,7 +1688,7 @@ mod tests {
             .with_status(200)
             .with_header("content-type", "application/json")
             // R226 is the newest (index 0), R220 next, R214 oldest
-            .with_body(history_json(&vec![
+            .with_body(history_json(&[
                 full_entry(
                     "R226",
                     "d__Bacteria",

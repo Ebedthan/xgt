@@ -343,7 +343,7 @@ mod tests {
     #[test]
     fn test_handle_id_uses_accession_not_gid() {
         // Verifies that --id returns the clean accession, not the GB_/RS_ prefixed gid
-        let rows = vec![
+        let rows = [
             SearchResult {
                 gid: "GB_GCA_000005845.2".to_string(),
                 accession: Some("GCA_000005845.2".to_string()),
