@@ -1,6 +1,5 @@
 use clap::{Args, Parser, Subcommand};
 use clap_complete::Shell;
-use std::path::Path;
 
 #[derive(Parser)]
 #[command(name = "xgt")]
@@ -307,34 +306,9 @@ fn is_valid_taxon(s: &str) -> Result<String, String> {
     ))
 }
 
-fn is_existing(s: &str) -> Result<String, String> {
-    if !Path::new(s).exists() {
-        Ok(s.to_string())
-    } else {
-        Err(format!(
-            "Output file '{}' already exists. Choose a different path or remove the existing file.",
-            s
-        ))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_is_existing() {
-        // File that does NOT exist, should be accepted as output path
-        let result = is_existing("non_existing_file.txt");
-        assert!(result.is_ok());
-        assert_eq!(result.unwrap(), "non_existing_file.txt");
-
-        // File that DOES exist, should be rejected
-        // use a path that exists to test rejection
-        let result = is_existing("src/cli.rs");
-        assert!(result.is_err());
-        assert!(result.unwrap_err().contains("already exists"));
-    }
 
     #[test]
     fn test_is_valid_taxon() {
