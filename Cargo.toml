@@ -1,6 +1,6 @@
 [package]
 name = "xgt"
-version = "1.2.0"
+version = "1.3.0"
 edition = "2021"
 authors = ["Anicet Ebou <anicet.ebou@gmail.com>"]
 description = "Command-line tool for querying the Genome Taxonomy Database (GTDB) REST API. Batch search, genome cards, taxon lineages, and cross-release taxonomic comparison."

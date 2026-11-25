@@ -3,6 +3,34 @@
 All notable changes to xgt are documented in this file. 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [v1.3.0] — 2026-11-25
+
+### Added
+- Transparent local SQLite response cache (on by default, TTLs per
+  endpoint). New flags: `--no-cache`, `--cache-info`, `--clear-cache`.
+- `--outfmt sqlite` for `xgt genome` (card and metadata) and `xgt diff`.
+  Requires `--out FILE.db`. Rows are written with INSERT OR REPLACE, so
+  re-running into the same database updates existing rows and adds new
+  ones; one database can hold several release comparisons.
+- `xgt diff` processes batches in parallel; `--max-concurrent N`
+  (default 5) sets the number of simultaneous requests. Output order
+  matches input order.
+
+### Changed
+- Internal refactor: shared batch fetching and output writing, rewritten
+  `search` module, tolerant handling of API responses.
+- Output-file overwrite protection moved from argument parsing into the
+  command. CSV, TSV and JSON still refuse to overwrite an existing file;
+  SQLite databases are opened and appended to.
+- `--outfmt sqlite` is rejected with a clear message for `search`,
+  `taxon` and `genome --history`.
+
+### Fixed
+- `xgt -v` with no subcommand panicked; it now prints help.
+- Duplicated header in `diff` CSV/TSV output.
+- User input with spaces or special characters is percent-encoded in
+  API URLs.
+
 ## [v1.2.0] - 2026-08-17
 
 Minor release focused on performance, correctness, and code quality.
