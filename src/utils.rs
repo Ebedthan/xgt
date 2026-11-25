@@ -836,6 +836,23 @@ pub fn bar_finish(bar: Option<ProgressBar>, n: usize, label: &str) {
     }
 }
 
+/// Refuse to overwrite an existing output file, except for SQLite,
+/// where the database is opened and appended to (INSERT OR REPLACE).
+pub fn check_output_path(out: &Option<String>, outfmt: &OutputFormat) -> Result<()> {
+    if outfmt.is_sqlite() {
+        return Ok(());
+    }
+    if let Some(path) = out {
+        if std::path::Path::new(path).exists() {
+            bail!(
+                "Output file '{}' already exists. Choose a different path or remove the existing file.",
+                path
+            );
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -844,6 +861,15 @@ mod tests {
     use std::io::Write;
     use tempfile::NamedTempFile;
     use ureq::Agent;
+
+    #[test]
+    fn test_check_output_path() {
+        let f = tempfile::NamedTempFile::new().unwrap();
+        let p = Some(f.path().to_str().unwrap().to_string());
+        assert!(check_output_path(&p, &OutputFormat::Csv).is_err());
+        assert!(check_output_path(&p, &OutputFormat::Sqlite).is_ok());
+        assert!(check_output_path(&None, &OutputFormat::Csv).is_ok());
+    }
 
     #[test]
     fn test_make_progress_bar_returns_none_for_zero() {

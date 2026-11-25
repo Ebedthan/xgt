@@ -6,8 +6,7 @@ use std::thread;
 use crate::api::{GenomeRequestType, GtdbApiRequest};
 use crate::cache::TTL_DIFF;
 use crate::cli::DiffArgs;
-use crate::utils::ToSqliteRow;
-use crate::utils::{self, deser_opt_string, OutputFormat, ToFlatRow};
+use crate::utils::{self, deser_opt_string, OutputFormat, ToFlatRow, ToSqliteRow};
 use rusqlite::Statement;
 
 /// One release entry from the taxon-history endpoint.

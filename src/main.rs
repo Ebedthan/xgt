@@ -76,9 +76,23 @@ fn main() -> Result<()> {
 
     match command {
         Commands::Search(args) => {
+            if args.outfmt == "sqlite" {
+                anyhow::bail!(
+                    "--outfmt sqlite is only supported by `genome` (card/metadata) and `diff`"
+                );
+            }
+            let outfmt = utils::OutputFormat::from(args.outfmt.as_str());
+            utils::check_output_path(&args.out, &outfmt)?;
             search::search(&args, use_cache)?;
         }
         Commands::Genome(args) => {
+            let outfmt = utils::OutputFormat::from(args.outfmt.as_str());
+            utils::check_output_path(&args.out, &outfmt)?;
+            // ...existing --out check...
+            if args.history && args.outfmt == "sqlite" {
+                anyhow::bail!("--outfmt sqlite is not supported with --history");
+            }
+
             if args.outfmt == "sqlite" && args.out.is_none() {
                 anyhow::bail!(
                     "--outfmt sqlite requires --out FILE.db \
@@ -95,10 +109,19 @@ fn main() -> Result<()> {
             }
         }
         Commands::Taxon(args) => {
+            let outfmt = utils::OutputFormat::from(args.outfmt.as_str());
+            utils::check_output_path(&args.out, &outfmt)?;
+
             if args.outfmt == "sqlite" && args.out.is_none() {
                 anyhow::bail!(
                     "--outfmt sqlite requires --out FILE.db \
                      (SQLite output has no meaningful stdout representation)"
+                );
+            }
+
+            if args.outfmt == "sqlite" {
+                anyhow::bail!(
+                    "--outfmt sqlite is only supported by `genome` (card/metadata) and `diff`"
                 );
             }
 

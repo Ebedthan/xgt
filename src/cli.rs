@@ -91,7 +91,7 @@ pub struct SearchArgs {
     pub file: Option<String>,
 
     /// Output to FILE (format set by --outfmt)
-    #[arg(short, long, value_name = "FILE", value_parser = is_existing, required_if_eq("outfmt", "sqlite"))]
+    #[arg(short, long, value_name = "FILE", required_if_eq("outfmt", "sqlite"))]
     pub out: Option<String>,
 
     /// Output format
@@ -143,7 +143,7 @@ pub struct GenomeArgs {
     pub metadata: bool,
 
     /// Output to FILE (format set by --outfmt)
-    #[arg(short, long, value_name = "FILE", value_parser = is_existing, required_if_eq("outfmt", "sqlite"))]
+    #[arg(short, long, value_name = "FILE", required_if_eq("outfmt", "sqlite"))]
     pub out: Option<String>,
 
     /// Output format
@@ -181,7 +181,7 @@ pub struct TaxonArgs {
     pub file: Option<String>,
 
     /// Output to FILE (format set by --outfmt)
-    #[arg(short, long, value_name = "FILE", value_parser = is_existing, required_if_eq("outfmt", "sqlite"))]
+    #[arg(short, long, value_name = "FILE", required_if_eq("outfmt", "sqlite"))]
     pub out: Option<String>,
 
     /// Output format
@@ -253,7 +253,7 @@ pub struct DiffArgs {
     pub to: Option<String>,
 
     /// Output to FILE (format set by --outfmt)
-    #[arg(short, long, value_name = "FILE", value_parser = is_existing, required_if_eq("outfmt", "sqlite"))]
+    #[arg(short, long, value_name = "FILE", required_if_eq("outfmt", "sqlite"))]
     pub out: Option<String>,
 
     /// Output format
