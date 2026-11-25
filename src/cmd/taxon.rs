@@ -348,9 +348,17 @@ mod tests {
 
     #[test]
     fn test_get_genomes_with_output() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let out_path = dir
+            .path()
+            .join("genomes.json")
+            .to_str()
+            .unwrap()
+            .to_string();
+
         let args = TaxonArgs {
             name: Some("g__Aminobacter".to_string()),
-            out: Some("output.json".to_string()),
+            out: Some(out_path.clone()),
             word: false,
             search: false,
             all: false,
@@ -364,20 +372,11 @@ mod tests {
             release: None,
         };
 
-        let actual_output = args.out.clone();
-
         get_taxon_genomes(&args, false)?;
 
-        let expected_output = fs::read_to_string("output.json")?;
-        let expected_taxon_data: TaxonGenomes = serde_json::from_str(&expected_output)?;
-
-        let actual_output = fs::read_to_string(actual_output.unwrap())?;
-        let actual_taxon_data: TaxonGenomes = serde_json::from_str(&actual_output)?;
-
-        assert_eq!(expected_taxon_data, actual_taxon_data);
-
-        // Clean up the output file
-        fs::remove_file("output.json")?;
+        let content = fs::read_to_string(&out_path)?;
+        let data: TaxonGenomes = serde_json::from_str(&content)?;
+        assert!(!data.data.is_empty());
 
         Ok(())
     }
