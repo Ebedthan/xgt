@@ -7,6 +7,10 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat)](https://github.com/Ebedthan/xgt/blob/main/LICENSE-MIT)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue?style=flat)](https://github.com/Ebedthan/xgt/blob/main/LICENSE-APACHE)
 
+<p align="center">
+  <img src="docs/demo.gif" alt="xgt demo: cross-release diff, representative genomes of a genus, and genome counts" width="800">
+</p>
+
 ## What is xgt?
 
 `xgt` is a command-line tool for querying the [Genome Taxonomy Database (GTDB)](https://gtdb.ecogenomic.org/) directly from your terminal or scripts. It covers the core GTDB REST API, genome cards, metadata, taxonomic history, taxon lineages, and search, and adds features designed for real research workflows: batch input from files or stdin, automatic parallel pagination, retry logic, flexible output formats (JSON, CSV, TSV), per-item file splitting, a transparent local response cache, and cross-release taxonomic comparison.
@@ -23,14 +27,12 @@ Download the binary for your platform from the [releases page](https://github.co
 | Platform | Download |
 |---|---|
 | Linux x86\_64 | `xgt-vX.X.X-x86_64-unknown-linux-gnu.tar.xz` |
-| macOS Apple Silicon | `xgt-vX.X.X-aarch64-apple-darwin.tar.xz` |
 | Windows x86\_64 | `xgt-vX.X.X-x86_64-pc-windows-msvc.zip` |
 
 SHA-256 checksums are provided alongside each archive.
 
-**macOS Intel / Linux aarch64:** build from source (see below), or run
-the Apple Silicon binary under Rosetta 2 (installed by default on all
-Apple Silicon Macs).
+**macOS / Linux aarch64:** prebuilt binaries are not provided for now.
+Install with `cargo install --git https://github.com/Ebedthan/xgt` or build from source (see below).
 
 ### From source
 
@@ -191,7 +193,7 @@ NCBI metadata). Use `--metadata` for a lightweight response or
 | `--release RELEASE` | | Target a specific GTDB release (e.g. `R214`) |
 | `--file FILE` | `-f` | Read accessions from FILE, one per line; use `-` for stdin |
 | `--out FILE` | `-o` | Write output to FILE instead of stdout |
-| `--outfmt STR` | `-O` | Output format: `json` (default), `csv`, `tsv` |
+| `--outfmt STR` | `-O` | Output format: `json` (default), `csv`, `tsv`, `sqlite` |
 | `--split` | `-s` | Write one file per accession |
 | `--split-dir DIR` | | Directory for per-accession files (requires `--split`) |
 | `--no-cache` | | Bypass cache for this request |
@@ -288,9 +290,10 @@ by default, so large batch diff runs are fast on subsequent executions.
 |---|---|---|
 | `--from RELEASE` | | Source release (required) |
 | `--to RELEASE` | | Target release (default: latest available) |
+| `--max-concurrent N` | | Max concurrent requests for batch runs (default: 5) |
 | `--file FILE` | `-f` | Read accessions from FILE, one per line; use `-` for stdin |
 | `--out FILE` | `-o` | Write output to FILE instead of stdout |
-| `--outfmt STR` | `-O` | Output format: `json` (default), `csv`, `tsv` |
+| `--outfmt STR` | `-O` | Output format: `json` (default), `csv`, `tsv`, `sqlite` |
 | `--split` | `-s` | Write one file per accession |
 | `--split-dir DIR` | | Directory for per-accession files (requires `--split`) |
 | `--no-cache` | | Bypass cache for this request |
@@ -307,6 +310,9 @@ xgt diff GCA_000005845.2 --from R214
 
 # Batch comparison, CSV output, cached on subsequent runs
 xgt diff -f accessions.txt --from R214 --to R232 -O csv -o changes.csv
+
+# Store results in a SQLite database (re-running updates existing rows)
+xgt diff -f accessions.txt --from R214 --to R232 -O sqlite -o taxonomy.db
 ```
 
 **Output (JSON)**
@@ -386,6 +392,8 @@ xgt genome GCA_000005845.2 --no-cache
 
 All subcommands support `--outfmt csv|tsv|json`. The default is `csv`
 for `search` and `json` for `genome`, `taxon`, and `diff`.
+`genome` (card and metadata) and `diff` also support `--outfmt sqlite`,
+which requires `--out FILE.db`.
 
 CSV and TSV output is suitable for loading directly into R, Python, or
 spreadsheet tools. JSON preserves all nested fields and is recommended

@@ -146,7 +146,7 @@ pub struct GenomeArgs {
     pub out: Option<String>,
 
     /// Output format
-    #[arg(short = 'O', long, value_name = "STR", default_value = "csv", value_parser = ["csv", "json", "tsv", "sqlite"])]
+    #[arg(short = 'O', long, value_name = "STR", default_value = "json", value_parser = ["csv", "json", "tsv", "sqlite"])]
     pub outfmt: String,
 
     /// Write each result to a separate file named after the query/accession.
@@ -184,7 +184,7 @@ pub struct TaxonArgs {
     pub out: Option<String>,
 
     /// Output format
-    #[arg(short = 'O', long, value_name = "STR", default_value = "csv", value_parser = ["csv", "json", "tsv", "sqlite"])]
+    #[arg(short = 'O', long, value_name = "STR", default_value = "json", value_parser = ["csv", "json", "tsv", "sqlite"])]
     pub outfmt: String,
 
     /// Search for a taxon by name in the current GTDB release,
@@ -256,7 +256,7 @@ pub struct DiffArgs {
     pub out: Option<String>,
 
     /// Output format
-    #[arg(short = 'O', long, value_name = "STR", default_value = "csv", value_parser = ["csv", "json", "tsv", "sqlite"])]
+    #[arg(short = 'O', long, value_name = "STR", default_value = "json", value_parser = ["csv", "json", "tsv", "sqlite"])]
     pub outfmt: String,
 
     /// Write each result to a separate file named after the query

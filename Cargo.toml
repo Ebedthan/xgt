@@ -8,6 +8,7 @@ categories = ["command-line-utilities"]
 keywords = ["bioinformatics"]
 rust-version = "1.95.0"
 repository = "https://github.com/Ebedthan/xgt"
+exclude = ["docs/demo.gif"]
 
 [dependencies]
 anyhow = "1.0.102"
