@@ -3,7 +3,7 @@
 All notable changes to xgt are documented in this file. 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## [v1.3.0] — 2026-11-25
+## [v1.3.0] — 2026-12-02
 
 ### Added
 - Transparent local SQLite response cache (on by default, TTLs per
