@@ -10,25 +10,21 @@ permissions:
 
 jobs:
   build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            use_cross: false
-            archive_ext: tar.xz
-
           - os: windows-2022
             target: x86_64-pc-windows-msvc
-            use_cross: false
-            archive_ext: zip
-
-          - os: macos-14
-            target: aarch64-apple-darwin
-            use_cross: false
-            archive_ext: tar.xz
-
-    runs-on: ${{ matrix.os }}
+          # macOS (aarch64-apple-darwin) is omitted while GitHub's macOS arm64
+          # runners are capacity-constrained. Re-add:
+          #   - os: macos-latest
+          #     target: aarch64-apple-darwin
 
     env:
       CARGO_TERM_COLOR: always
@@ -41,8 +37,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
-      - name: Build release binary (native)
-        if: matrix.use_cross == false
+      - name: Build release binary
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Package binary (Unix)
@@ -51,15 +46,11 @@ jobs:
         run: |
           TOOL_NAME="xgt"
           VERSION="${GITHUB_REF##*/}"
-          ARCHIVE_NAME="${TOOL_NAME}-${VERSION}-${{ matrix.target }}.${{ matrix.archive_ext }}"
+          ARCHIVE_NAME="${TOOL_NAME}-${VERSION}-${{ matrix.target }}.tar.xz"
           BIN_PATH="target/${{ matrix.target }}/release/${TOOL_NAME}"
           mkdir -p dist
           tar -cJf "dist/${ARCHIVE_NAME}" -C "$(dirname "${BIN_PATH}")" "${TOOL_NAME}"
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum "dist/${ARCHIVE_NAME}" > "dist/${ARCHIVE_NAME}.sha256"
-          else
-            shasum -a 256 "dist/${ARCHIVE_NAME}" > "dist/${ARCHIVE_NAME}.sha256"
-          fi
+          (cd dist && sha256sum "${ARCHIVE_NAME}" > "${ARCHIVE_NAME}.sha256")
 
       - name: Package binary (Windows)
         if: runner.os == 'Windows'
@@ -72,17 +63,20 @@ jobs:
           mkdir dist
           Compress-Archive -Path $BinPath -DestinationPath "dist/${ArchiveName}"
           $Hash = Get-FileHash -Algorithm SHA256 "dist/${ArchiveName}"
-          "$($Hash.Hash)  ${ArchiveName}" | Out-File -Encoding ascii "dist/${ArchiveName}.sha256"
+          "$($Hash.Hash.ToLower())  ${ArchiveName}" | Out-File -Encoding ascii "dist/${ArchiveName}.sha256"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: xgt-${{ matrix.target }}
           path: dist/
+          if-no-files-found: error
 
   release:
+    name: Publish release
     needs: build
     runs-on: ubuntu-22.04
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +87,21 @@ jobs:
           path: dist/
           merge-multiple: true
 
+      - name: Extract release notes for this tag
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          # Use the CHANGELOG section whose heading contains the tag
+          # (e.g. "## [v1.3.0] ..."); fall back to the whole file.
+          awk -v tag="$TAG" '
+            /^## / { if (found) exit; if (index($0, tag)) found = 1 }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "No section for $TAG in CHANGELOG.md; using the whole file."
+            cp CHANGELOG.md release_notes.md
+          fi
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -101,6 +110,6 @@ jobs:
             dist/**/*.zip
             dist/**/*.sha256
           tag_name: ${{ github.ref_name }}
-          body_path: CHANGELOG.md
+          body_path: release_notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
